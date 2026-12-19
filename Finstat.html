@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FinTrack">
+    <meta name="theme-color" content="#0B0B14">
+    <title>FinTrack</title>
+    <!-- Встроенная SVG иконка для экрана «Домой» на iOS -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%239B7BFF'/%3E%3Cstop offset='100%25' stop-color='%237C5CFC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%230B0B14'/%3E%3Crect x='24' y='24' width='132' height='132' rx='32' fill='url(%23g)'/%3E%3Cpath d='M52 68c0-6.6 5.4-12 12-12h54c4.4 0 8 3.6 8 8v6H64c-6.6 0-12 5.4-12 12V68zm0 16c0-5.5 4.5-10 10-10h62c3.3 0 6 2.7 6 6v36c0 5.5-4.5 10-10 10H62c-5.5 0-10-4.5-10-10V84zm58 18c0 3.3 2.7 6 6 6h14v-12h-14c-3.3 0-6 2.7-6 6z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+    <style>
+        /* =====================================================================
+           ЦВЕТОВЫЕ ТОКЕНЫ И ТЕМЫ
+           ===================================================================== */
+        :root,
+        [data-theme="dark"] {
+            --bg: #0B0B14;
+            --card: #161624;
+            --card-2: #1E1E30;
+            --border: #26263A;
+            --text: #FFFFFF;
+            --text-muted: #9A9BB5;
+            --accent: #7C5CFC;
+            --accent-light: #9B7BFF;
+            --green: #10B981;
+            --green-bg: rgba(16, 185, 129, 0.16);
+            --red: #EF4444;
+            --red-bg: rgba(239, 68, 68, 0.16);
+            --orange: #F59E0B;
+            --orange-bg: rgba(245, 158, 11, 0.16);
+            --blue: #3B82F6;
+            --blue-bg: rgba(59, 130, 246, 0.16);
+            --nav-bg: rgba(22, 22, 36, 0.96);
+            --overlay: rgba(0, 0, 0, 0.65);
+            --track: rgba(255, 255, 255, 0.1);
+            --btn-sec-bg: rgba(255, 255, 255, 0.08);
+            --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="light"] {
+            --bg: #F3F4F8;
+            --card: #FFFFFF;
+            --card-2: #F0F1F6;
+            --border: #E2E4EC;
+            --text: #111827;
+            --text-muted: #6B7280;
+            --accent: #6E4DF7;
+            --accent-light: #8B6EFF;
+            --green: #059669;
+            --green-bg: rgba(16, 185, 129, 0.14);
+            --red: #DC2626;
+            --red-bg: rgba(239, 68, 68, 0.12);
+            --orange: #D97706;
+            --orange-bg: rgba(245, 158, 11, 0.14);
+            --blue: #2563EB;
+            --blue-bg: rgba(59, 130, 246, 0.14);
+            --nav-bg: rgba(255, 255, 255, 0.96);
+            --overlay: rgba(17, 24, 39, 0.45);
+            --track: rgba(17, 24, 39, 0.08);
+            --btn-sec-bg: #EFEFF5;
+            --shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+        }
+
+        /* =====================================================================
+           БАЗОВЫЙ СБРОС И КОНТЕЙНЕР ПОД IPHONE
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            height: 100dvh;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.15s ease;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        input {
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        /* =====================================================================
+           ШАПКА И ОБЩИЕ КОМПОНЕНТЫ
+           ===================================================================== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            width: 100%;
+            overflow: visible;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(124, 92, 252, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            flex-shrink: 0;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            width: 100%;
+            overflow: visible;
+        }
+
+        /* =====================================================================
+           КАРТОЧКА БАЛАНСА (БЕЗ ОБРЕЗАНИЯ И СДВИГОВ)
+           ===================================================================== */
+        .balance-card {
+            width: 100%;
+            border-radius: 22px;
+            padding: 18px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #6E4DF7 0%, #8B6EFF 58%, #5B3DF5 100%);
+            color: #FFFFFF;
+            box-shadow: 0 12px 28px rgba(124, 92, 252, 0.32);
+            overflow: visible;
+        }
+
+        .balance-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .balance-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 4px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+            word-break: break-word;
+        }
+
+        .balance-delta {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 6px;
+            color: #A7F3D0;
+        }
+
+        .balance-delta.negative {
+            color: #FECACA;
+        }
+
+        .balance-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .balance-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .bal-btn {
+            height: 44px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .bal-btn-primary {
+            background: #FFFFFF;
+            color: #4C2FE3;
+        }
+
+        .bal-btn-secondary {
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* =====================================================================
+           СЕТКИ И МИНИ-КАРТОЧКИ
+           ===================================================================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-mini {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 14px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 122px;
+            width: 100%;
+        }
+
+        .emoji-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .mini-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .mini-value {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+
+        .mini-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 7px;
+            background: var(--track);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-pct {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            min-width: 28px;
+            text-align: right;
+        }
+
+        /* =====================================================================
+           ПЕРЕКЛЮЧАТЕЛЬ МЕСЯЦЕВ
+           ===================================================================== */
+        .month-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 4px 6px;
+            margin-bottom: 12px;
+        }
+
+        .month-switcher.compact {
+            background: var(--card-2);
+            border: 1px solid var(--border);
+            margin-bottom: 0;
+            padding: 2px 4px;
+            gap: 4px;
+        }
+
+        .month-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            background: transparent;
+        }
+
+        .month-btn:active {
+            background: var(--btn-sec-bg);
+        }
+
+        .month-label {
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            padding: 0 4px;
+        }
+
+        /* =====================================================================
+           КРУГОВАЯ ДИАГРАММА (SVG DONUT)
+           ===================================================================== */
+        .donut-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .donut-box {
+            width: 104px;
+            height: 104px;
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .donut-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .donut-center {
+            position: absolute;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .donut-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .legend-vals {
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* =====================================================================
+           КНОПКИ И ФИЛЬТРЫ
+           ===================================================================== */
+        .btn-primary {
+            width: 100%;
+            height: 46px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(124, 92, 252, 0.28);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--btn-sec-bg);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-danger {
+            width: 100%;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--red-bg);
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-danger-solid {
+            width: 100%;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--red);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 12px;
+        }
+
+        .seg-btn {
+            height: 36px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .seg-btn.active {
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            color: #FFFFFF;
+        }
+
+        /* =====================================================================
+           СПИСКИ (ТРАНЗАКЦИИ, ЦЕЛИ, СМЕНЫ)
+           ===================================================================== */
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .row-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .row-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .row-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .row-title {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .row-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .row-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .amt-in { color: var(--green); font-weight: 700; font-size: 14px; }
+        .amt-out { color: var(--red); font-weight: 700; font-size: 14px; }
+
+        .del-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: var(--btn-sec-bg);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .del-btn:active {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+            background: var(--card);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+        }
+
+        /* Смены */
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .kpi-val {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .kpi-lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .stepper-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stepper-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .stepper-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--btn-sec-bg);
+            color: var(--text);
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Настройки */
+        .theme-option {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .theme-option + .theme-option {
+            border-top: 1px solid var(--border);
+        }
+
+        .radio-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+
+        .radio-circle.selected {
+            border-color: var(--accent-light);
+            background: var(--accent-light);
+        }
+
+        .file-label-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--green-bg);
+            color: var(--green);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           НИЖНЯЯ НАВИГАЦИЯ (5 ВКЛАДОК)
+           ===================================================================== */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--nav-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding-top: 8px;
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+            z-index: 30;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 4px 2px;
+        }
+
+        .nav-item.active {
+            color: var(--accent-light);
+        }
+
+        /* =====================================================================
+           МОДАЛКИ И ПОЛНОЭКРАННАЯ ФОРМА НОВОЙ ТРАНЗАКЦИИ
+           ===================================================================== */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: var(--overlay);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 60;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 340px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .modal-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .text-input {
+            width: 100%;
+            height: 44px;
+            border-radius: 13px;
+            background: var(--card-2);
+            border: 1px solid var(--border);
+            padding: 0 14px;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-light);
+        }
+
+        .fullscreen-modal {
+            position: absolute;
+            inset: 0;
+            background: var(--bg);
+            display: none;
+            flex-direction: column;
+            z-index: 50;
+            padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+            padding-left: 16px;
+            padding-right: 16px;
+            overflow-y: auto;
+        }
+
+        .fullscreen-modal.open {
+            display: flex;
+        }
+
+        .amount-display-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .amount-display-val {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .chips-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 12px;
+        }
+
+        .chips-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chip.active {
+            border-color: var(--accent-light);
+            background: rgba(155, 123, 255, 0.16);
+            color: var(--accent-light);
+        }
+
+        .type-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .type-btn {
+            height: 42px;
+            border-radius: 13px;
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .type-btn.active-income {
+            background: var(--green-bg);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .type-btn.active-expense {
+            background: var(--red-bg);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .key-btn {
+            height: 48px;
+            border-radius: 14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key-btn:active {
+            background: rgba(155, 123, 255, 0.25);
+        }
+
+        .toast {
+            position: absolute;
+            top: calc(env(safe-area-inset-top, 0px) + 16px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text);
+            color: var(--bg);
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            box-shadow: var(--shadow);
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+
+        <!-- =================================================================
+             ЭКРАН 1: ГЛАВНАЯ
+             ================================================================= -->
+        <section id="screen-home" class="screen active">
+            <div class="header">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                            <path d="M4 6a2 2 0 0 1 2-2h11a1 1 0 1 1 0 2H6v2h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm13 7a1.5 1.5 0 1 0 0 3h2v-3h-2z"/>
+                        </svg>
+                    </div>
+                    <span class="brand-title">FinTrack</span>
+                </div>
+                <button type="button" class="icon-btn" data-nav="settings" aria-label="Настройки">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Карточка Текущий баланс -->
+            <div class="balance-card">
+                <div class="balance-top">
+                    <div style="min-width:0; flex:1;">
+                        <div class="balance-label">Текущий баланс</div>
+                        <div id="home-balance" class="balance-amount">0.00 zł</div>
+                        <div id="home-month-delta" class="balance-delta">↑ +0.00 zł за декабрь</div>
+                    </div>
+                    <div class="balance-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                            <polyline points="17 6 23 6 23 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="balance-actions">
+                    <button type="button" id="btn-home-income" class="bal-btn bal-btn-primary">+ Пополнить</button>
+                    <button type="button" id="btn-home-expense" class="bal-btn bal-btn-secondary">− Транзакция</button>
+                </div>
+            </div>
+
+            <!-- Две компактные карточки: Накопления (€) и Работа -->
+            <div class="grid-2">
+                <button type="button" class="stat-mini" data-nav="goals">
+                    <div class="emoji-badge" style="background: rgba(155, 123, 255, 0.16);">🐷</div>
+                    <div>
+                        <div class="mini-label">Накопления</div>
+                        <div id="home-savings-text" class="mini-value">0 / 0 €</div>
+                        <div class="progress-row">
+                            <div class="progress-track">
+                                <div id="home-savings-bar" class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                            <span id="home-savings-pct" class="progress-pct">0%</span>
+                        </div>
+                    </div>
+                </button>
+
+                <button type="button" class="stat-mini" data-nav="shifts">
+                    <div class="emoji-badge" style="background: var(--blue-bg);">💼</div>
+                    <div>
+                        <div class="mini-label">Работа</div>
+                        <div id="home-work-hours" class="mini-value">0 ч</div>
+                        <div id="home-commute-hours" class="mini-sub">(+0 ч доезд)</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Статистика трат с переключателем месяцев -->
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="min-width:0;">
+                        <div style="font-size:15px; font-weight:700;">Статистика трат</div>
+                        <div id="home-stats-total" style="font-size:14px; font-weight:800; color:var(--accent-light); margin-top:2px;">0 zł</div>
+                    </div>
+                    <div class="month-switcher compact">
+                        <button type="button" class="month-btn" data-month-shift="-1" aria-label="Предыдущий месяц">‹</button>
+                        <span id="home-month-label" class="month-label">Декабрь 2026</span>
+                        <button type="button" class="month-btn" data-month-shift="1" aria-label="Следующий месяц">›</button>
+                    </div>
+                </div>
+                <div class="donut-row">
+                    <div class="donut-box">
+                        <svg id="home-donut-svg" class="donut-svg" viewBox="0 0 100 100"></svg>
+                    </div>
+                    <div id="home-donut-legend" class="donut-legend"></div>
+                </div>
+            </div>
+
+            <!-- Ближайшая цель (€) -->
+            <button type="button" class="card" data-nav="goals" style="text-align:left;">
+                <div style="font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:10px;">Ближайшая цель</div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div id="home-goal-icon" class="emoji-badge" style="width:44px; height:44px; font-size:22px; background:rgba(155,123,255,0.16);">📱</div>
+                    <div style="flex:1; min-width:0;">
+                        <div id="home-goal-name" style="font-size:15px; font-weight:700;">Нет целей</div>
+                        <div id="home-goal-amount" style="font-size:12px; color:var(--text-muted); margin-top:2px;">0 / 0 €</div>
+                        <div class="progress-row" style="margin-top:6px;">
+                            <div class="progress-track">
+                                <div id="home-goal-bar" class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                            <span id="home-goal-pct" class="progress-pct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </button>
+        </section>
+
+        <!-- =================================================================
+             ЭКРАН 2: ТРАНЗАКЦИИ
+             ================================================================= -->
+        <section id="screen-transactions" class="screen">
+            <div class="header">
+                <h1 class="page-title">Транзакции</h1>
+                <button type="button" id="btn-tx-add" class="icon-btn" style="background:linear-gradient(135deg,var(--accent-light),var(--accent)); color:#fff; border:none; font-size:22px; font-weight:700;">+</button>
+            </div>
+
+            <div class="month-switcher">
+                <button type="button" class="month-btn" data-month-shift="-1">‹</button>
+                <span id="tx-month-label" class="month-label">Декабрь 2026</span>
+                <button type="button" class="month-btn" data-month-shift="1">›</button>
+            </div>
+
+            <div class="segmented">
+                <button type="button" class="seg-btn active" data-tx-filter="all">Все</button>
+                <button type="button" class="seg-btn" data-tx-filter="income">Доходы</button>
+                <button type="button" class="seg-btn" data-tx-filter="expense">Расходы</button>
+            </div>
+
+            <div class="grid-2">
+                <div class="card" style="margin-bottom:0; padding:12px 14px;">
+                    <div id="tx-sum-income" style="font-size:16px; font-weight:800; color:var(--green);">+0 zł</div>
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Доходы за месяц</div>
+                </div>
+                <div class="card" style="margin-bottom:0; padding:12px 14px;">
+                    <div id="tx-sum-expense" style="font-size:16px; font-weight:800; color:var(--red);">−0 zł</div>
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Расходы за месяц</div>
+                </div>
+            </div>
+
+            <div id="tx-list" class="list-stack" style="margin-top:12px;"></div>
+        </section>
+
+        <!-- =================================================================
+             ЭКРАН 3: ЦЕЛИ И НАКОПЛЕНИЯ (€)
+             ================================================================= -->
+        <section id="screen-goals" class="screen">
+            <div class="header">
+                <h1 class="page-title">Накопления и цели</h1>
+                <span style="font-size:12px; font-weight:700; padding:6px 10px; border-radius:99px; background:rgba(155,123,255,0.16); color:var(--accent-light);">EUR €</span>
+            </div>
+
+            <div id="goals-list" class="list-stack" style="margin-bottom:14px;"></div>
+
+            <button type="button" id="btn-open-create-goal" class="btn-primary">+ Создать цель</button>
+        </section>
+
+        <!-- =================================================================
+             ЭКРАН 4: РАБОЧИЕ СМЕНЫ
+             ================================================================= -->
+        <section id="screen-shifts" class="screen">
+            <div class="header">
+                <h1 class="page-title">Рабочие смены</h1>
+            </div>
+
+            <div class="month-switcher">
+                <button type="button" class="month-btn" data-month-shift="-1">‹</button>
+                <span id="shifts-month-label" class="month-label">Декабрь 2026</span>
+                <button type="button" class="month-btn" data-month-shift="1">›</button>
+            </div>
+
+            <!-- 3 KPI карточки -->
+            <div class="grid-3">
+                <div class="kpi-card">
+                    <div style="font-size:18px;">💼</div>
+                    <div id="shifts-total-work" class="kpi-val">0 ч</div>
+                    <div class="kpi-lbl">Работа</div>
+                </div>
+                <div class="kpi-card">
+                    <div style="font-size:18px;">🚌</div>
+                    <div id="shifts-total-commute" class="kpi-val">0 ч</div>
+                    <div class="kpi-lbl">Доезд</div>
+                </div>
+                <div class="kpi-card">
+                    <div style="font-size:18px;">📅</div>
+                    <div id="shifts-total-days" class="kpi-val">0 / 0</div>
+                    <div class="kpi-lbl">Раб / Вых</div>
+                </div>
+            </div>
+
+            <!-- Быстрое изменение рабочих и выходных дней -->
+            <div class="card">
+                <div style="font-size:14px; font-weight:700; margin-bottom:6px;">Дни за месяц</div>
+                <div class="stepper-row">
+                    <div>
+                        <div style="font-size:14px; font-weight:600;">Рабочие дни</div>
+                        <div id="shifts-work-days-val" style="font-size:12px; color:var(--text-muted);">0 дн.</div>
+                    </div>
+                    <div class="stepper-ctrl">
+                        <button type="button" class="step-btn" data-day-change="work:-1">−</button>
+                        <button type="button" class="step-btn" data-day-change="work:1">+</button>
+                    </div>
+                </div>
+                <div class="stepper-row">
+                    <div>
+                        <div style="font-size:14px; font-weight:600;">Выходные дни</div>
+                        <div id="shifts-off-days-val" style="font-size:12px; color:var(--text-muted);">0 дн.</div>
+                    </div>
+                    <div class="stepper-ctrl">
+                        <button type="button" class="step-btn" data-day-change="off:-1">−</button>
+                        <button type="button" class="step-btn" data-day-change="off:1">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма добавления смены -->
+            <div class="card">
+                <div style="font-size:14px; font-weight:700; margin-bottom:6px;">Добавить смену</div>
+                <div class="stepper-row">
+                    <div>
+                        <div style="font-size:13px; color:var(--text-muted);">Отработано времени</div>
+                        <div id="shift-draft-work" style="font-size:15px; font-weight:700; margin-top:2px;">8 ч 0 мин</div>
+                    </div>
+                    <div class="stepper-ctrl">
+                        <button type="button" class="step-btn" data-draft="work:-30">−</button>
+                        <button type="button" class="step-btn" data-draft="work:30">+</button>
+                    </div>
+                </div>
+                <div class="stepper-row" style="margin-bottom:12px;">
+                    <div>
+                        <div style="font-size:13px; color:var(--text-muted);">Время на доезд</div>
+                        <div id="shift-draft-commute" style="font-size:15px; font-weight:700; margin-top:2px;">1 ч 0 мин</div>
+                    </div>
+                    <div class="stepper-ctrl">
+                        <button type="button" class="step-btn" data-draft="commute:-15">−</button>
+                        <button type="button" class="step-btn" data-draft="commute:15">+</button>
+                    </div>
+                </div>
+                <button type="button" id="btn-save-shift" class="btn-primary">Добавить смену</button>
+            </div>
+
+            <div style="font-size:15px; font-weight:700; margin:14px 0 8px;">История смен</div>
+            <div id="shifts-history" class="list-stack"></div>
+        </section>
+
+        <!-- =================================================================
+             ЭКРАН 5: НАСТРОЙКИ
+             ================================================================= -->
+        <section id="screen-settings" class="screen">
+            <div class="header">
+                <h1 class="page-title">Настройки</h1>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; padding-left:4px;">Оформление</div>
+            <div class="card" style="padding:0; overflow:hidden;">
+                <button type="button" class="theme-option" data-set-theme="dark">
+                    <span>🌙 Тёмная тема</span>
+                    <span id="check-dark" class="radio-circle selected">✓</span>
+                </button>
+                <button type="button" class="theme-option" data-set-theme="light">
+                    <span>☀️ Светлая тема</span>
+                    <span id="check-light" class="radio-circle"></span>
+                </button>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin:16px 0 6px; padding-left:4px;">Резервная копия</div>
+            <div class="card">
+                <p style="font-size:13px; color:var(--text-muted); line-height:1.45; margin-bottom:12px;">
+                    Все данные хранятся локально на вашем устройстве. Вы можете сохранить резервную копию в JSON-файл и восстановить её в любой момент.
+                </p>
+                <div class="grid-2" style="margin-bottom:0;">
+                    <button type="button" id="btn-export-json" class="btn-secondary" style="background:rgba(155,123,255,0.16); color:var(--accent-light);">Экспорт JSON</button>
+                    <label class="file-label-btn">
+                        Импорт JSON
+                        <input id="input-import-json" type="file" accept=".json" style="display:none;">
+                    </label>
+                </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin:16px 0 6px; padding-left:4px;">Данные</div>
+            <button type="button" id="btn-open-reset" class="btn-danger">Сбросить все данные</button>
+        </section>
+
+        <!-- =================================================================
+             НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 ВКЛАДОК)
+             ================================================================= -->
+        <nav class="bottom-nav">
+            <button type="button" class="nav-item active" data-nav="home">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+                <span>Главная</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="transactions">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                <span>Транзакции</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="goals">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg>
+                <span>Цели</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="shifts">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Смены</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="settings">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Настройки</span>
+            </button>
+        </nav>
+
+        <!-- =================================================================
+             ПОЛНОЭКРАННОЕ ОКНО: НОВАЯ ТРАНЗАКЦИЯ
+             ================================================================= -->
+        <div id="modal-new-tx" class="fullscreen-modal">
+            <div class="header">
+                <button type="button" class="icon-btn" id="btn-close-new-tx" style="font-size:20px;">‹</button>
+                <span class="page-title" style="flex:1; font-size:19px;">Новая транзакция</span>
+            </div>
+
+            <div class="amount-display-box">
+                <div>
+                    <span id="tx-amount-display" class="amount-display-val">0</span>
+                    <span style="font-size:20px; font-weight:700; color:var(--text-muted); margin-left:4px;">zł</span>
+                </div>
+                <button type="button" id="btn-tx-clear" class="del-btn" style="width:32px; height:32px; border-radius:50%;">✕</button>
+            </div>
+
+            <div class="type-toggle">
+                <button type="button" id="btn-type-income" class="type-btn">↓ Доход</button>
+                <button type="button" id="btn-type-expense" class="type-btn active-expense">↑ Расход</button>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; padding-left:2px;">Категория</div>
+            <div id="tx-cat-chips" class="chips-row"></div>
+
+            <input id="tx-comment-input" type="text" class="text-input" placeholder="Комментарий (необязательно)">
+
+            <button type="button" id="btn-submit-tx" class="btn-primary" style="margin-top:4px;">Добавить</button>
+
+            <div class="keypad" id="tx-keypad">
+                <button type="button" class="key-btn" data-key="1">1</button>
+                <button type="button" class="key-btn" data-key="2">2</button>
+                <button type="button" class="key-btn" data-key="3">3</button>
+                <button type="button" class="key-btn" data-key="4">4</button>
+                <button type="button" class="key-btn" data-key="5">5</button>
+                <button type="button" class="key-btn" data-key="6">6</button>
+                <button type="button" class="key-btn" data-key="7">7</button>
+                <button type="button" class="key-btn" data-key="8">8</button>
+                <button type="button" class="key-btn" data-key="9">9</button>
+                <button type="button" class="key-btn" data-key=",">,</button>
+                <button type="button" class="key-btn" data-key="0">0</button>
+                <button type="button" class="key-btn" data-key="back">⌫</button>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             МОДАЛКИ ПОДТВЕРЖДЕНИЙ И ЦЕЛЕЙ
+             ================================================================= -->
+        <div id="modal-delete-tx" class="modal-backdrop">
+            <div class="modal-box">
+                <div class="modal-title">Удалить транзакцию?</div>
+                <div id="delete-tx-desc" class="modal-sub"></div>
+                <div class="grid-2" style="margin-bottom:0;">
+                    <button type="button" class="btn-secondary" data-close-modal="modal-delete-tx">Отмена</button>
+                    <button type="button" id="btn-confirm-delete-tx" class="btn-danger-solid">Удалить</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-create-goal" class="modal-backdrop">
+            <div class="modal-box">
+                <div class="modal-title">Новая цель (€)</div>
+                <div class="modal-sub">Укажите название и целевую сумму в евро.</div>
+                <input id="goal-name-input" type="text" class="text-input" placeholder="Например: Новый iPhone">
+                <input id="goal-target-input" type="number" min="1" step="1" class="text-input" placeholder="Сумма цели в €">
+                <div class="grid-2" style="margin-bottom:0; margin-top:6px;">
+                    <button type="button" class="btn-secondary" data-close-modal="modal-create-goal">Отмена</button>
+                    <button type="button" id="btn-confirm-create-goal" class="btn-primary" style="height:42px;">Создать</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-goal-delta" class="modal-backdrop">
+            <div class="modal-box">
+                <div id="goal-delta-title" class="modal-title">Добавить в цель (€)</div>
+                <div id="goal-delta-sub" class="modal-sub"></div>
+                <input id="goal-delta-input" type="number" min="0.01" step="0.01" class="text-input" placeholder="Сумма в €">
+                <div class="grid-2" style="margin-bottom:0; margin-top:6px;">
+                    <button type="button" class="btn-secondary" data-close-modal="modal-goal-delta">Отмена</button>
+                    <button type="button" id="btn-confirm-goal-delta" class="btn-primary" style="height:42px;">Сохранить</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-reset" class="modal-backdrop">
+            <div class="modal-box">
+                <div class="modal-title">Сбросить все данные?</div>
+                <div class="modal-sub">Все ваши транзакции, цели и смены будут заменены стартовыми демо-данными.</div>
+                <div class="grid-2" style="margin-bottom:0;">
+                    <button type="button" class="btn-secondary" data-close-modal="modal-reset">Отмена</button>
+                    <button type="button" id="btn-confirm-reset" class="btn-danger-solid">Сбросить</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast">Готово</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            const STORAGE_KEY = 'fintrack_standalone_v2';
+            const MONTHS_RU = [
+                'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+            ];
+            const CATEGORIES = [
+                { id: 'food', name: 'Еда', icon: '🍽️', color: '#F59E0B', type: 'expense' },
+                { id: 'transport', name: 'Транспорт', icon: '🚌', color: '#3B82F6', type: 'expense' },
+                { id: 'fun', name: 'Развлечения', icon: '🎮', color: '#9B7BFF', type: 'expense' },
+                { id: 'other', name: 'Другое', icon: '🛍️', color: '#10B981', type: 'expense' },
+                { id: 'salary', name: 'Зарплата', icon: '💰', color: '#10B981', type: 'income' }
+            ];
+
+            function getDefaultData() {
+                return {
+                    theme: 'dark',
+                    transactions: [
+                        { id: 't1', type: 'income', amount: 8500, category: 'salary', comment: 'Зарплата', date: '2026-12-01' },
+                        { id: 't2', type: 'expense', amount: 1240, category: 'food', comment: 'Biedronka / Продукты', date: '2026-12-16' },
+                        { id: 't3', type: 'expense', amount: 420, category: 'transport', comment: 'Проезд и топливо', date: '2026-12-12' },
+                        { id: 't4', type: 'expense', amount: 310, category: 'fun', comment: 'Игры и кино', date: '2026-12-09' },
+                        { id: 't5', type: 'expense', amount: 280, category: 'other', comment: 'Покупки для дома', date: '2026-12-05' }
+                    ],
+                    goals: [
+                        { id: 'g1', name: 'Новый телефон', icon: '📱', current: 350, target: 1000 },
+                        { id: 'g2', name: 'На автомобиль', icon: '🚗', current: 2400, target: 12000 }
+                    ],
+                    monthlyWork: {
+                        '2026-12': {
+                            workDays: 14,
+                            offDays: 5,
+                            shifts: [
+                                { id: 's1', date: '2026-12-18', workMins: 480, commuteMins: 60 },
+                                { id: 's2', date: '2026-12-17', workMins: 480, commuteMins: 60 },
+                                { id: 's3', date: '2026-12-16', workMins: 510, commuteMins: 45 }
+                            ]
+                        }
+                    }
+                };
+            }
+
+            let state = loadState();
+            let currentYear = 2026;
+            let currentMonth = 11; // Декабрь (0..11)
+            let txFilter = 'all';
+            let txType = 'expense';
+            let txCategory = 'food';
+            let txAmountStr = '0';
+            let pendingDeleteTxId = null;
+            let goalDeltaId = null;
+            let goalDeltaSign = 1;
+            let shiftDraftWork = 480;    // 8 ч
+            let shiftDraftCommute = 60;  // 1 ч
+            let toastTimer = null;
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return getDefaultData();
+                    const parsed = JSON.parse(raw);
+                    const def = getDefaultData();
+                    return {
+                        theme: parsed.theme === 'light' ? 'light' : 'dark',
+                        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions,
+                        goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
+                        monthlyWork: parsed.monthlyWork && typeof parsed.monthlyWork === 'object' ? parsed.monthlyWork : def.monthlyWork
+                    };
+                } catch (e) {
+                    return getDefaultData();
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    showToast('Не удалось сохранить в память');
+                }
+            }
+
+            function getMonthKey() {
+                return currentYear + '-' + String(currentMonth + 1).padStart(2, '0');
+            }
+
+            function ensureMonthWork(key) {
+                if (!state.monthlyWork[key]) {
+                    state.monthlyWork[key] = { workDays: 0, offDays: 0, shifts: [] };
+                }
+                return state.monthlyWork[key];
+            }
+
+            function fmtPLN(n) {
+                return Number(n || 0).toLocaleString('ru-RU', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + ' zł';
+            }
+
+            function fmtEUR(n) {
+                return Number(n || 0).toLocaleString('ru-RU', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2
+                }) + ' €';
+            }
+
+            function fmtHoursShort(mins) {
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                return m === 0 ? (h + ' ч') : (h + ' ч ' + m + ' м');
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+            }
+
+            function applyTheme() {
+                const theme = state.theme === 'light' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+                const meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0B14' : '#F3F4F8');
+
+                const darkCheck = document.getElementById('check-dark');
+                const lightCheck = document.getElementById('check-light');
+                if (theme === 'dark') {
+                    darkCheck.classList.add('selected');
+                    darkCheck.textContent = '✓';
+                    lightCheck.classList.remove('selected');
+                    lightCheck.textContent = '';
+                } else {
+                    lightCheck.classList.add('selected');
+                    lightCheck.textContent = '✓';
+                    darkCheck.classList.remove('selected');
+                    darkCheck.textContent = '';
+                }
+            }
+
+            function navigate(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = document.getElementById('screen-' + screenId);
+                if (target) target.classList.add('active');
+
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.nav === screenId);
+                });
+                render();
+            }
+
+            function shiftMonth(delta) {
+                currentMonth += delta;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear -= 1;
+                } else if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear += 1;
+                }
+                render();
+            }
+
+            function renderDonut(svgEl, items, total) {
+                const r = 38;
+                const c = 2 * Math.PI * r;
+                if (total <= 0) {
+                    svgEl.innerHTML = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--track)" stroke-width="12"/>`;
+                    return;
+                }
+                let offset = 0;
+                svgEl.innerHTML = items.filter(i => i.sum > 0).map(i => {
+                    const len = (i.sum / total) * c;
+                    const seg = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${i.color}" stroke-width="12" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" />`;
+                    offset += len;
+                    return seg;
+                }).join('');
+            }
+
+            function renderTxCatChips() {
+                const container = document.getElementById('tx-cat-chips');
+                container.innerHTML = CATEGORIES.map(c => {
+                    const active = c.id === txCategory ? 'active' : '';
+                    return `<button type="button" class="chip ${active}" data-cat="${c.id}"><span>${c.icon}</span><span>${c.name}</span></button>`;
+                }).join('');
+                container.querySelectorAll('.chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        txCategory = btn.dataset.cat;
+                        renderTxCatChips();
+                    });
+                });
+            }
+
+            function setTxType(type) {
+                txType = type;
+                const incBtn = document.getElementById('btn-type-income');
+                const expBtn = document.getElementById('btn-type-expense');
+                if (type === 'income') {
+                    incBtn.className = 'type-btn active-income';
+                    expBtn.className = 'type-btn';
+                    if (txCategory !== 'salary') txCategory = 'salary';
+                } else {
+                    expBtn.className = 'type-btn active-expense';
+                    incBtn.className = 'type-btn';
+                    if (txCategory === 'salary') txCategory = 'food';
+                }
+                renderTxCatChips();
+            }
+
+            function openNewTx(type) {
+                txAmountStr = '0';
+                document.getElementById('tx-amount-display').textContent = '0';
+                document.getElementById('tx-comment-input').value = '';
+                setTxType(type);
+                document.getElementById('modal-new-tx').classList.add('open');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('open');
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('open');
+            }
+
+            function render() {
+                applyTheme();
+
+                const monthKey = getMonthKey();
+                const monthLabel = MONTHS_RU[currentMonth] + ' ' + currentYear;
+                const monthTx = state.transactions.filter(t => String(t.date || '').startsWith(monthKey));
+                const monthWork = ensureMonthWork(monthKey);
+
+                const totalBalance = state.transactions.reduce((acc, t) => {
+                    return acc + (t.type === 'income' ? Number(t.amount) : -Number(t.amount));
+                }, 0);
+
+                const monthInc = monthTx.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount), 0);
+                const monthExp = monthTx.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount), 0);
+                const monthDelta = monthInc - monthExp;
+
+                // Метки месяцев на всех экранах
+                document.getElementById('home-month-label').textContent = monthLabel;
+                document.getElementById('tx-month-label').textContent = monthLabel;
+                document.getElementById('shifts-month-label').textContent = monthLabel;
+
+                // ГЛАВНАЯ: Баланс
+                document.getElementById('home-balance').textContent = fmtPLN(totalBalance);
+                const deltaEl = document.getElementById('home-month-delta');
+                deltaEl.textContent = (monthDelta >= 0 ? '↑ +' : '↓ ') + fmtPLN(monthDelta) + ' за ' + MONTHS_RU[currentMonth].toLowerCase();
+                deltaEl.className = 'balance-delta' + (monthDelta < 0 ? ' negative' : '');
+
+                // ГЛАВНАЯ: Накопления (€)
+                const totalSaved = state.goals.reduce((a, g) => a + Number(g.current), 0);
+                const totalTarget = state.goals.reduce((a, g) => a + Number(g.target), 0);
+                const sPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+                document.getElementById('home-savings-text').textContent = fmtEUR(totalSaved) + ' / ' + fmtEUR(totalTarget);
+                document.getElementById('home-savings-bar').style.width = sPct + '%';
+                document.getElementById('home-savings-pct').textContent = sPct + '%';
+
+                // ГЛАВНАЯ: Работа за выбранный месяц
+                const workMins = monthWork.shifts.reduce((a, s) => a + Number(s.workMins), 0);
+                const commuteMins = monthWork.shifts.reduce((a, s) => a + Number(s.commuteMins), 0);
+                document.getElementById('home-work-hours').textContent = fmtHoursShort(workMins);
+                document.getElementById('home-commute-hours').textContent = '(+' + fmtHoursShort(commuteMins) + ' доезд)';
+
+                // ГЛАВНАЯ: Статистика трат
+                const expCats = CATEGORIES.filter(c => c.type === 'expense').map(cat => ({
+                    ...cat,
+                    sum: monthTx.filter(t => t.type === 'expense' && t.category === cat.id).reduce((a, t) => a + Number(t.amount), 0)
+                }));
+                document.getElementById('home-stats-total').textContent = fmtPLN(monthExp);
+                renderDonut(document.getElementById('home-donut-svg'), expCats, monthExp);
+                document.getElementById('home-donut-legend').innerHTML = expCats.map(c => {
+                    const pct = monthExp > 0 ? Math.round((c.sum / monthExp) * 100) : 0;
+                    return `<div class="legend-item">
+                        <div class="legend-left">
+                            <span class="legend-dot" style="background:${c.color};"></span>
+                            <span class="legend-name">${c.name}</span>
+                        </div>
+                        <span class="legend-vals">${pct}% · ${Math.round(c.sum)} zł</span>
+                    </div>`;
+                }).join('');
+
+                // ГЛАВНАЯ: Ближайшая цель (€)
+                if (state.goals.length > 0) {
+                    const g0 = state.goals[0];
+                    const gp = g0.target > 0 ? Math.min(100, Math.round((g0.current / g0.target) * 100)) : 0;
+                    document.getElementById('home-goal-icon').textContent = g0.icon || '🎯';
+                    document.getElementById('home-goal-name').textContent = g0.name;
+                    document.getElementById('home-goal-amount').textContent = fmtEUR(g0.current) + ' / ' + fmtEUR(g0.target);
+                    document.getElementById('home-goal-bar').style.width = gp + '%';
+                    document.getElementById('home-goal-pct').textContent = gp + '%';
+                } else {
+                    document.getElementById('home-goal-name').textContent = 'Нет целей';
+                    document.getElementById('home-goal-amount').textContent = '0 / 0 €';
+                    document.getElementById('home-goal-bar').style.width = '0%';
+                    document.getElementById('home-goal-pct').textContent = '0%';
+                }
+
+                // ТРАНЗАКЦИИ
+                document.getElementById('tx-sum-income').textContent = '+' + fmtPLN(monthInc);
+                document.getElementById('tx-sum-expense').textContent = '−' + fmtPLN(monthExp);
+                const filteredTx = monthTx.filter(t => txFilter === 'all' || t.type === txFilter);
+                const txListEl = document.getElementById('tx-list');
+                if (filteredTx.length === 0) {
+                    txListEl.innerHTML = `<div class="empty-state">За ${MONTHS_RU[currentMonth].toLowerCase()} ${currentYear} транзакций нет</div>`;
+                } else {
+                    txListEl.innerHTML = filteredTx.map(t => {
+                        const cat = CATEGORIES.find(c => c.id === t.category) || CATEGORIES[3];
+                        const isInc = t.type === 'income';
+                        const title = escapeHtml(t.comment || cat.name);
+                        return `<div class="row-card">
+                            <div class="row-left">
+                                <div class="emoji-badge" style="background:${cat.color}22;">${cat.icon}</div>
+                                <div class="row-info">
+                                    <div class="row-title">${title}</div>
+                                    <div class="row-sub">${cat.name} · ${escapeHtml(t.date)}</div>
+                                </div>
+                            </div>
+                            <div class="row-right">
+                                <span class="${isInc ? 'amt-in' : 'amt-out'}">${isInc ? '+' : '−'}${fmtPLN(t.amount)}</span>
+                                <button type="button" class="del-btn" data-del-tx="${t.id}" aria-label="Удалить">✕</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                    txListEl.querySelectorAll('[data-del-tx]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.dataset.delTx;
+                            const tx = state.transactions.find(x => x.id === id);
+                            if (!tx) return;
+                            pendingDeleteTxId = id;
+                            const cat = CATEGORIES.find(c => c.id === tx.category) || CATEGORIES[3];
+                            document.getElementById('delete-tx-desc').textContent =
+                                (tx.comment || cat.name) + ' · ' + (tx.type === 'income' ? '+' : '−') + fmtPLN(tx.amount);
+                            openModal('modal-delete-tx');
+                        });
+                    });
+                }
+
+                // ЦЕЛИ (€)
+                const goalsListEl = document.getElementById('goals-list');
+                if (state.goals.length === 0) {
+                    goalsListEl.innerHTML = `<div class="empty-state">У вас пока нет целей. Нажмите «Создать цель».</div>`;
+                } else {
+                    goalsListEl.innerHTML = state.goals.map(g => {
+                        const gp = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+                        return `<div class="card" style="margin-bottom:0;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                                    <div class="emoji-badge" style="background:rgba(155,123,255,0.16); font-size:20px;">${g.icon || '🎯'}</div>
+                                    <div style="min-width:0;">
+                                        <div style="font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
+                                        <div style="font-size:12px; color:var(--text-muted);">${fmtEUR(g.current)} / ${fmtEUR(g.target)}</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:13px; font-weight:800; color:var(--accent-light);">${gp}%</span>
+                            </div>
+                            <div class="progress-track" style="height:8px; margin-bottom:12px;">
+                                <div class="progress-fill" style="width:${gp}%;"></div>
+                            </div>
+                            <div class="grid-2" style="margin-bottom:0; gap:8px;">
+                                <button type="button" class="btn-secondary" data-goal-delta="${g.id}:1">+ Добавить</button>
+                                <button type="button" class="btn-secondary" data-goal-delta="${g.id}:-1">− Убрать</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                    goalsListEl.querySelectorAll('[data-goal-delta]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const [id, signStr] = btn.dataset.goalDelta.split(':');
+                            const g = state.goals.find(x => x.id === id);
+                            if (!g) return;
+                            goalDeltaId = id;
+                            goalDeltaSign = Number(signStr);
+                            document.getElementById('goal-delta-title').textContent = goalDeltaSign > 0 ? 'Добавить в цель (€)' : 'Убрать из цели (€)';
+                            document.getElementById('goal-delta-sub').textContent = g.name + ': сейчас ' + fmtEUR(g.current) + ' из ' + fmtEUR(g.target);
+                            document.getElementById('goal-delta-input').value = '';
+                            openModal('modal-goal-delta');
+                        });
+                    });
+                }
+
+                // РАБОЧИЕ СМЕНЫ
+                document.getElementById('shifts-total-work').textContent = fmtHoursShort(workMins);
+                document.getElementById('shifts-total-commute').textContent = fmtHoursShort(commuteMins);
+                document.getElementById('shifts-total-days').textContent = monthWork.workDays + ' / ' + monthWork.offDays;
+                document.getElementById('shifts-work-days-val').textContent = monthWork.workDays + ' дн.';
+                document.getElementById('shifts-off-days-val').textContent = monthWork.offDays + ' дн.';
+                document.getElementById('shift-draft-work').textContent = Math.floor(shiftDraftWork / 60) + ' ч ' + (shiftDraftWork % 60) + ' мин';
+                document.getElementById('shift-draft-commute').textContent = Math.floor(shiftDraftCommute / 60) + ' ч ' + (shiftDraftCommute % 60) + ' мин';
+
+                const histEl = document.getElementById('shifts-history');
+                if (monthWork.shifts.length === 0) {
+                    histEl.innerHTML = `<div class="empty-state">За ${MONTHS_RU[currentMonth].toLowerCase()} ${currentYear} смен пока нет</div>`;
+                } else {
+                    histEl.innerHTML = monthWork.shifts.map(s => `
+                        <div class="row-card">
+                            <div class="row-info">
+                                <div class="row-title">${escapeHtml(s.date)}</div>
+                                <div class="row-sub">Работа: ${fmtHoursShort(s.workMins)} · Доезд: ${fmtHoursShort(s.commuteMins)}</div>
+                            </div>
+                            <button type="button" class="del-btn" data-del-shift="${s.id}" aria-label="Удалить смену">✕</button>
+                        </div>
+                    `).join('');
+                    histEl.querySelectorAll('[data-del-shift]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.dataset.delShift;
+                            const mw = ensureMonthWork(getMonthKey());
+                            mw.shifts = mw.shifts.filter(s => s.id !== id);
+                            saveState();
+                            render();
+                            showToast('Смена удалена');
+                        });
+                    });
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // =================================================================
+            // НАВЕШИВАНИЕ ВСЕХ ОБРАБОТЧИКОВ
+            // =================================================================
+            document.querySelectorAll('[data-nav]').forEach(el => {
+                el.addEventListener('click', () => navigate(el.dataset.nav));
+            });
+
+            document.querySelectorAll('[data-month-shift]').forEach(el => {
+                el.addEventListener('click', () => shiftMonth(Number(el.dataset.monthShift)));
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach(el => {
+                el.addEventListener('click', () => closeModal(el.dataset.closeModal));
+            });
+
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                backdrop.addEventListener('click', (e) => {
+                    if (e.target === backdrop) backdrop.classList.remove('open');
+                });
+            });
+
+            // Главная: кнопки пополнить / транзакция
+            document.getElementById('btn-home-income').addEventListener('click', () => openNewTx('income'));
+            document.getElementById('btn-home-expense').addEventListener('click', () => openNewTx('expense'));
+            document.getElementById('btn-tx-add').addEventListener('click', () => openNewTx('expense'));
+
+            // Фильтры транзакций
+            document.querySelectorAll('[data-tx-filter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    txFilter = btn.dataset.txFilter;
+                    document.querySelectorAll('[data-tx-filter]').forEach(b => b.classList.toggle('active', b.dataset.txFilter === txFilter));
+                    render();
+                });
+            });
+
+            // Модалка новой транзакции + клавиатура
+            document.getElementById('btn-close-new-tx').addEventListener('click', () => closeModal('modal-new-tx'));
+            document.getElementById('btn-type-income').addEventListener('click', () => setTxType('income'));
+            document.getElementById('btn-type-expense').addEventListener('click', () => setTxType('expense'));
+            document.getElementById('btn-tx-clear').addEventListener('click', () => {
+                txAmountStr = '0';
+                document.getElementById('tx-amount-display').textContent = '0';
+            });
+
+            document.getElementById('tx-keypad').querySelectorAll('.key-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = btn.dataset.key;
+                    if (k === 'back') {
+                        txAmountStr = txAmountStr.length > 1 ? txAmountStr.slice(0, -1) : '0';
+                    } else if (k === ',') {
+                        if (!txAmountStr.includes(',')) txAmountStr += ',';
+                    } else {
+                        if (txAmountStr === '0') txAmountStr = k;
+                        else if (txAmountStr.length < 10) txAmountStr += k;
+                    }
+                    document.getElementById('tx-amount-display').textContent = txAmountStr;
+                });
+            });
+
+            document.getElementById('btn-submit-tx').addEventListener('click', () => {
+                const amount = parseFloat(txAmountStr.replace(',', '.'));
+                if (!amount || amount <= 0) {
+                    showToast('Введите сумму больше 0');
+                    return;
+                }
+                const day = String(new Date().getDate()).padStart(2, '0');
+                const dateStr = getMonthKey() + '-' + day;
+                state.transactions.unshift({
+                    id: 't_' + Date.now(),
+                    type: txType,
+                    amount: amount,
+                    category: txCategory,
+                    comment: document.getElementById('tx-comment-input').value.trim(),
+                    date: dateStr
+                });
+                saveState();
+                closeModal('modal-new-tx');
+                render();
+                showToast(txType === 'income' ? 'Доход добавлен' : 'Расход добавлен');
+            });
+
+            // Подтверждение удаления транзакции
+            document.getElementById('btn-confirm-delete-tx').addEventListener('click', () => {
+                if (pendingDeleteTxId) {
+                    state.transactions = state.transactions.filter(t => t.id !== pendingDeleteTxId);
+                    pendingDeleteTxId = null;
+                    saveState();
+                    render();
+                    showToast('Транзакция удалена');
+                }
+                closeModal('modal-delete-tx');
+            });
+
+            // Цели (€)
+            document.getElementById('btn-open-create-goal').addEventListener('click', () => {
+                document.getElementById('goal-name-input').value = '';
+                document.getElementById('goal-target-input').value = '';
+                openModal('modal-create-goal');
+            });
+
+            document.getElementById('btn-confirm-create-goal').addEventListener('click', () => {
+                const name = document.getElementById('goal-name-input').value.trim();
+                const target = parseFloat(document.getElementById('goal-target-input').value);
+                if (!name || !target || target <= 0) {
+                    showToast('Укажите название и сумму');
+                    return;
+                }
+                state.goals.push({
+                    id: 'g_' + Date.now(),
+                    name: name,
+                    icon: '🎯',
+                    current: 0,
+                    target: target
+                });
+                saveState();
+                closeModal('modal-create-goal');
+                render();
+                showToast('Цель создана');
+            });
+
+            document.getElementById('btn-confirm-goal-delta').addEventListener('click', () => {
+                const val = parseFloat(document.getElementById('goal-delta-input').value);
+                if (!val || val <= 0) {
+                    showToast('Введите сумму больше 0');
+                    return;
+                }
+                const g = state.goals.find(x => x.id === goalDeltaId);
+                if (g) {
+                    g.current = Math.max(0, Number(g.current) + goalDeltaSign * val);
+                    saveState();
+                    render();
+                    showToast(goalDeltaSign > 0 ? '+' + fmtEUR(val) + ' добавлено' : '−' + fmtEUR(val) + ' снято');
+                }
+                closeModal('modal-goal-delta');
+            });
+
+            // Смены: быстрое изменение дней
+            document.querySelectorAll('[data-day-change]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [kind, deltaStr] = btn.dataset.dayChange.split(':');
+                    const delta = Number(deltaStr);
+                    const mw = ensureMonthWork(getMonthKey());
+                    if (kind === 'work') {
+                        mw.workDays = Math.max(0, mw.workDays + delta);
+                    } else {
+                        mw.offDays = Math.max(0, mw.offDays + delta);
+                    }
+                    saveState();
+                    render();
+                });
+            });
+
+            // Смены: изменение черновика часов
+            document.querySelectorAll('[data-draft]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [which, deltaStr] = btn.dataset.draft.split(':');
+                    const delta = Number(deltaStr);
+                    if (which === 'work') shiftDraftWork = Math.max(0, shiftDraftWork + delta);
+                    else shiftDraftCommute = Math.max(0, shiftDraftCommute + delta);
+                    render();
+                });
+            });
+
+            // Смены: сохранить новую смену
+            document.getElementById('btn-save-shift').addEventListener('click', () => {
+                const mw = ensureMonthWork(getMonthKey());
+                const day = String(new Date().getDate()).padStart(2, '0');
+                mw.shifts.unshift({
+                    id: 's_' + Date.now(),
+                    date: getMonthKey() + '-' + day,
+                    workMins: shiftDraftWork,
+                    commuteMins: shiftDraftCommute
+                });
+                mw.workDays += 1;
+                saveState();
+                render();
+                showToast('Смена добавлена');
+            });
+
+            // Настройки: тема
+            document.querySelectorAll('[data-set-theme]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.theme = btn.dataset.setTheme === 'light' ? 'light' : 'dark';
+                    saveState();
+                    render();
+                    showToast(state.theme === 'dark' ? 'Тёмная тема' : 'Светлая тема');
+                });
+            });
+
+            // Экспорт JSON
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'fintrack-backup-' + getMonthKey() + '.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Резервная копия сохранена');
+            });
+
+            // Импорт JSON
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(String(ev.target.result));
+                        state = {
+                            theme: parsed.theme === 'light' ? 'light' : 'dark',
+                            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+                            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+                            monthlyWork: parsed.monthlyWork && typeof parsed.monthlyWork === 'object' ? parsed.monthlyWork : {}
+                        };
+                        saveState();
+                        render();
+                        showToast('Данные восстановлены');
+                    } catch (err) {
+                        showToast('Ошибка чтения файла');
+                    }
+                    e.target.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            // Сброс данных
+            document.getElementById('btn-open-reset').addEventListener('click', () => openModal('modal-reset'));
+            document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+                state = getDefaultData();
+                currentYear = 2026;
+                currentMonth = 11;
+                saveState();
+                closeModal('modal-reset');
+                render();
+                showToast('Данные сброшены');
+            });
+
+            // Первый рендер
+            render();
+        });
+    </script>
+</body>
+</html>

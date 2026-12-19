@@ -1213,7 +1213,7 @@
                 <button type="button" class="month-btn" data-month-shift="1">›</button>
             </div>
 
-            <div class="grid-3">
+            <div class="grid-2">
                 <div class="kpi-card">
                     <div style="font-size:18px;">💼</div>
                     <div id="shifts-total-work" class="kpi-val">0 ч</div>
@@ -1228,6 +1228,11 @@
                     <div style="font-size:18px;">📅</div>
                     <div id="shifts-total-days" class="kpi-val">0</div>
                     <div class="kpi-lbl">Дни</div>
+                </div>
+                <div class="kpi-card">
+                    <div style="font-size:18px;">🌴</div>
+                    <div id="shifts-total-days-off" class="kpi-val">0</div>
+                    <div class="kpi-lbl">Выходные</div>
                 </div>
             </div>
 
@@ -1860,9 +1865,12 @@
                 // Смены
                 syncShiftDateInput();
                 const uniqueDays = new Set(monthWork.shifts.map(s => s.date)).size;
+                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                const daysOff = Math.max(0, daysInMonth - uniqueDays);
                 $id('shifts-total-work').textContent = fmtHoursShort(workMins);
                 $id('shifts-total-commute').textContent = fmtHoursShort(commuteMins);
                 $id('shifts-total-days').textContent = String(uniqueDays);
+                $id('shifts-total-days-off').textContent = String(daysOff);
                 $id('shift-draft-work').textContent = Math.floor(shiftDraftWork / 60) + ' ч ' + (shiftDraftWork % 60) + ' мин';
                 $id('shift-draft-commute').textContent = Math.floor(shiftDraftCommute / 60) + ' ч ' + (shiftDraftCommute % 60) + ' мин';
 
